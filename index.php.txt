@@ -1,0 +1,20 @@
+<?php
+// api/index.php
+if (isset($_GET['url'])) {
+    $fileUrl = $_GET['url'];
+    $directUrl = str_replace(['/view?usp=sharing', 'file/d/'], ['', 'uc?export=download&id='], $fileUrl);
+
+    $ch = curl_init();
+    curl_setopt($ch, CURLOPT_URL, $directUrl);
+    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+    curl_setopt($ch, CURLOPT_FOLLOWLOCATION, true);
+    curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+    
+    $pdfData = curl_exec($ch);
+    curl_close($ch);
+
+    if ($pdfData) {
+        // This sends the clean Base64 string directly back to the app
+        echo "data:application/pdf;base64," . base64_encode($pdfData);
+    }
+}
